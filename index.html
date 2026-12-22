@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Campus Organizer — Jadwal, Tugas &amp; Praktikum</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — Material 3 Inspired Indigo & Slate Theme
+       ===================================================================== */
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #e0e7ff;
+      --primary-soft: #eef2ff;
+      --secondary: #0ea5e9;
+      --secondary-soft: #e0f2fe;
+
+      --bg-outer: #0f172a;
+      --bg-app: #f8fafc;
+      --surface: #ffffff;
+      --surface-variant: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --status-todo-bg: #fef2f2;
+      --status-todo-text: #dc2626;
+      --status-todo-border: #fecaca;
+
+      --status-rev-bg: #fffbeb;
+      --status-rev-text: #d97706;
+      --status-rev-border: #fde68a;
+
+      --status-done-bg: #ecfdf5;
+      --status-done-text: #059669;
+      --status-done-border: #a7f3d0;
+
+      --urgent-bg: #fee2e2;
+      --urgent-text: #b91c1c;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --shadow-fab: 0 6px 18px rgba(79, 70, 229, 0.38);
+
+      --nav-height: 70px;
+      --header-height: 68px;
+      --transition: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Desktop Phone Frame Container */
+    .viewport-wrapper {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .viewport-wrapper {
+        padding: 18px 12px;
+      }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        max-height: 920px;
+        height: calc(100vh - 36px);
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* =====================================================================
+       TOP APP BAR
+       ===================================================================== */
+    .app-bar {
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 60%, #6366f1 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 12px rgba(55, 48, 163, 0.25);
+      flex-shrink: 0;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-title-wrap {
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-subtitle {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.86);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn-header {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn-header:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn-header:active {
+      transform: scale(0.92);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #4f46e5;
+      transition: transform var(--transition), opacity var(--transition);
+    }
+
+    .badge-count.hidden {
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       MAIN SCROLLABLE CONTENT
+       ===================================================================== */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px calc(var(--nav-height) + 28px);
+      scroll-behavior: smooth;
+    }
+
+    .main-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .main-content::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeSlideIn 0.24s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       SEGMENTED CONTROL & FILTER CHIPS
+       ===================================================================== */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--surface-variant);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .chip:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Day Pills for Schedule */
+    .day-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+    }
+
+    .day-pill .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 3px;
+      background: transparent;
+    }
+
+    .day-pill.has-item .day-dot {
+      background: var(--primary);
+    }
+
+    .day-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    .day-pill.active .day-dot {
+      background: #a5b4fc;
+    }
+
+    /* =====================================================================
+       CARDS
+       ===================================================================== */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 11px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Schedule Card */
+    .schedule-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      position: relative;
+      border-left: 4px solid var(--primary);
+    }
+
+    .schedule-card.type-asisten {
+      border-left-color: var(--secondary);
+    }
+
+    .time-col {
+      min-width: 60px;
+      text-align: center;
+      padding: 6px 6px;
+      background: var(--primary-soft);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .schedule-card.type-asisten .time-col {
+      background: var(--secondary-soft);
+    }
+
+    .time-start {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .schedule-card.type-asisten .time-start {
+      color: #0369a1;
+    }
+
+    .time-end {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.01em;
+    }
+
+    .tag-kuliah {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .tag-asisten {
+      background: var(--secondary-soft);
+      color: #0369a1;
+    }
+
+    .tag-tugas {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .tag-laporan {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .tag-urgent {
+      background: var(--urgent-bg);
+      color: var(--urgent-text);
+    }
+
+    .tag-upcoming {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .tag-normal {
+      background: var(--surface-variant);
+      color: var(--text-secondary);
+    }
+
+    /* Task Card */
+    .task-card.is-done {
+      opacity: 0.78;
+      background: #fafafa;
+    }
+
+    .task-card.is-done .card-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .task-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .status-select {
+      appearance: none;
+      border-radius: var(--radius-pill);
+      padding: 5px 26px 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      transition: all var(--transition);
+    }
+
+    .status-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .status-belum {
+      background-color: var(--status-todo-bg);
+      color: var(--status-todo-text);
+      border-color: var(--status-todo-border);
+    }
+
+    .status-revisi {
+      background-color: var(--status-rev-bg);
+      color: var(--status-rev-text);
+      border-color: var(--status-rev-border);
+    }
+
+    .status-selesai {
+      background-color: var(--status-done-bg);
+      color: var(--status-done-text);
+      border-color: var(--status-done-border);
+    }
+
+    .action-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .mini-icon-btn:hover {
+      background: var(--surface-variant);
+      color: var(--text-primary);
+    }
+
+    .mini-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mini-icon-btn.bell-active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mini-icon-btn.danger:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* =====================================================================
+       TARGET BELAJAR (UTS/UAS)
+       ===================================================================== */
+    .progress-hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 700;
+    }
+
+    .hero-countdown {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .hero-date-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .hero-date-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 100%);
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .target-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .checkbox-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .checkbox-wrap input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .checkbox-ui {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .checkbox-wrap input:checked + .checkbox-ui {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .target-card.is-done .card-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       REMINDER TAB & TOGGLES
+       ===================================================================== */
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pref-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .pref-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pref-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: var(--radius-pill);
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn-primary-soft {
+      width: 100%;
+      border: 1px solid var(--primary-light);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition);
+      margin-top: 10px;
+    }
+
+    .btn-primary-soft:hover {
+      background: var(--primary-light);
+    }
+
+    /* =====================================================================
+       MOCK NOTIFICATION BANNER
+       ===================================================================== */
+    .mock-notif {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+      z-index: 90;
+      transform: translateY(-130%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.25s ease;
+    }
+
+    .mock-notif.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .mock-notif-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mock-notif-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mock-notif-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .mock-notif-text {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       EMPTY STATE
+       ===================================================================== */
+    .empty-state {
+      text-align: center;
+      padding: 34px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--surface-variant);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .empty-desc {
+      font-size: 0.78rem;
+    }
+
+    /* =====================================================================
+       FLOATING ACTION BUTTON (FAB)
+       ===================================================================== */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(var(--nav-height) + 16px);
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-fab);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 35;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    @media (min-width: 520px) {
+      .fab {
+        position: absolute;
+      }
+    }
+
+    .fab:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .fab:active {
+      transform: scale(0.94);
+    }
+
+    .fab.hidden {
+      display: none;
+    }
+
+    /* =====================================================================
+       BOTTOM NAVIGATION BAR (Android Material 3 style)
+       ===================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px;
+      z-index: 40;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (min-width: 520px) {
+      .bottom-nav {
+        position: absolute;
+      }
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: color var(--transition);
+    }
+
+    .nav-pill {
+      width: 52px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), transform 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-item.active .nav-pill {
+      background: var(--primary-light);
+    }
+
+    .nav-item:active .nav-pill {
+      transform: scale(0.92);
+    }
+
+    /* =====================================================================
+       MODAL / BOTTOM SHEET
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 0;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        position: absolute;
+        align-items: flex-end;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 16px 18px 24px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: sheetUp 0.25s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost {
+      background: var(--surface-variant);
+      color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 18px);
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      z-index: 95;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 520px) {
+      .toast {
+        position: absolute;
+      }
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div class="app-shell">
+
+      <!-- Mock Notification Banner (Android heads-up preview) -->
+      <div id="mockNotif" class="mock-notif" role="alert">
+        <div class="mock-notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </div>
+        <div class="mock-notif-body">
+          <div id="mockNotifTitle" class="mock-notif-title">Pengingat Campus Organizer</div>
+          <div id="mockNotifText" class="mock-notif-text">Ada tugas yang segera jatuh tempo!</div>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="app-bar">
+        <div class="app-bar-left">
+          <div class="app-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </div>
+          <div class="app-title-wrap">
+            <h1 class="app-title">Campus Organizer</h1>
+            <p id="headerSubtitle" class="app-subtitle">Memuat tanggal...</p>
+          </div>
+        </div>
+        <button id="headerBellBtn" class="icon-btn-header" aria-label="Buka Pengingat">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="headerBellBadge" class="badge-count hidden">0</span>
+        </button>
+      </header>
+
+      <!-- Main Content Area -->
+      <main id="mainContent" class="main-content">
+
+        <!-- ==================== TAB 1: JADWAL ==================== -->
+        <section id="tab-jadwal" class="tab-view active" aria-label="Jadwal Kuliah dan Asisten">
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" data-sched-type="Kuliah">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              Kuliah
+            </button>
+            <button class="seg-btn" data-sched-type="Asisten">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2v7.31"></path>
+                <path d="M14 9.3V2"></path>
+                <path d="M8.5 2h7"></path>
+                <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+              </svg>
+              Asisten
+            </button>
+          </div>
+
+          <div id="dayStrip" class="day-strip" role="tablist"></div>
+
+          <div class="section-head">
+            <h2 id="scheduleSectionTitle" class="section-title">Jadwal Hari Ini</h2>
+            <span id="scheduleCountMeta" class="section-meta">0 kegiatan</span>
+          </div>
+
+          <div id="scheduleList"></div>
+        </section>
+
+        <!-- ==================== TAB 2: TUGAS ==================== -->
+        <section id="tab-tugas" class="tab-view" aria-label="Tugas dan Laporan Praktikum">
+          <div class="segmented cols-3" role="tablist">
+            <button class="seg-btn active" data-task-cat="Semua">Semua</button>
+            <button class="seg-btn" data-task-cat="Tugas">Tugas</button>
+            <button class="seg-btn" data-task-cat="Laporan">Laporan</button>
+          </div>
+
+          <div id="statusChips" class="chips-scroll">
+            <button class="chip active" data-task-status="Semua">Semua</button>
+            <button class="chip" data-task-status="Belum Dikerjakan">Belum Dikerjakan</button>
+            <button class="chip" data-task-status="Revisi">Revisi</button>
+            <button class="chip" data-task-status="Selesai">Selesai</button>
+          </div>
+
+          <div class="section-head">
+            <h2 class="section-title">Daftar Tugas &amp; Laporan</h2>
+            <span id="taskCountMeta" class="section-meta">0 item</span>
+          </div>
+
+          <div id="taskList"></div>
+        </section>
+
+        <!-- ==================== TAB 3: TARGET (UTS/UAS) ==================== -->
+        <section id="tab-target" class="tab-view" aria-label="Target Belajar UTS dan UAS">
+          <div class="progress-hero">
+            <div class="hero-top">
+              <div>
+                <div id="examHeroLabel" class="hero-label">Hitung Mundur UTS</div>
+                <div id="examCountdownText" class="hero-countdown">14 Hari Lagi</div>
+              </div>
+              <button id="editExamDateBtn" class="hero-date-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span id="examDateLabel">Atur Tanggal</span>
+              </button>
+            </div>
+
+            <div class="progress-meta">
+              <span id="progressText">Progres Belajar</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" data-exam-type="UTS">Target UTS</button>
+            <button class="seg-btn" data-exam-type="UAS">Target UAS</button>
+          </div>
+
+          <div class="section-head">
+            <h2 id="targetSectionTitle" class="section-title">Checklist Belajar UTS</h2>
+            <span id="targetCountMeta" class="section-meta">0/0 selesai</span>
+          </div>
+
+          <div id="targetList"></div>
+        </section>
+
+        <!-- ==================== TAB 4: REMINDER ==================== -->
+        <section id="tab-reminder" class="tab-view" aria-label="Pengingat dan Notifikasi">
+          <div class="card">
+            <div class="section-head" style="margin-bottom: 6px;">
+              <h2 class="section-title">Preferensi Pengingat</h2>
+              <span class="tag tag-kuliah">Aktif</span>
+            </div>
+            <div class="pref-row">
+              <div>
+                <div class="pref-title">Pengingat H-1 Deadline</div>
+                <div class="pref-desc">Tandai tugas/laporan yang kurang dari 24 jam</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefH1" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="pref-row">
+              <div>
+                <div class="pref-title">Notifikasi Revisi Laporan</div>
+                <div class="pref-desc">Prioritaskan item berstatus Revisi di daftar pengingat</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefRevisi" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <button id="testReminderBtn" class="btn-primary-soft">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              Uji Coba Notifikasi Pengingat
+            </button>
+          </div>
+
+          <div class="section-head" style="margin-top: 14px;">
+            <h2 class="section-title">Pengingat Aktif &amp; Mendesak</h2>
+            <span id="reminderCountMeta" class="section-meta">0 aktif</span>
+          </div>
+
+          <div id="reminderList"></div>
+        </section>
+
+      </main>
+
+      <!-- Floating Action Button -->
+      <button id="fabBtn" class="fab" aria-label="Tambah Item Baru">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
+        <button class="nav-item active" data-tab="jadwal">
+          <span class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </span>
+          <span>Jadwal</span>
+        </button>
+
+        <button class="nav-item" data-tab="tugas">
+          <span class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </span>
+          <span>Tugas</span>
+        </button>
+
+        <button class="nav-item" data-tab="target">
+          <span class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          </span>
+          <span>Target</span>
+        </button>
+
+        <button class="nav-item" data-tab="reminder">
+          <span class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </span>
+          <span>Reminder</span>
+        </button>
+      </nav>
+
+      <!-- Modal Bottom Sheet -->
+      <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+          <div class="sheet-handle"></div>
+          <h3 id="modalTitle" class="modal-title">Tambah Data</h3>
+          <form id="modalForm"></form>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'campus_organizer_v1';
+      const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+      // Helper for relative dates from today (for realistic sample data)
+      function isoOffset(daysOffset, timeStr = '23:59') {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}T${timeStr}`;
+      }
+
+      function dateOnlyOffset(daysOffset) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function getTodayDayName() {
+        const map = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const name = map[new Date().getDay()];
+        return DAYS.includes(name) ? name : 'Senin';
+      }
+
+      function defaultState() {
+        return {
+          schedules: [
+            {
+              id: 's1',
+              type: 'Kuliah',
+              day: 'Senin',
+              title: 'Fisika Dasar I',
+              start: '07:30',
+              end: '09:10',
+              room: 'Gedung A - R.204',
+              note: 'Dr. Hendra Wijaya'
+            },
+            {
+              id: 's2',
+              type: 'Kuliah',
+              day: 'Senin',
+              title: 'Kalkulus I',
+              start: '10:00',
+              end: '11:40',
+              room: 'Gedung B - R.102',
+              note: 'Ir. Siti Rahmawati, M.T.'
+            },
+            {
+              id: 's3',
+              type: 'Kuliah',
+              day: 'Selasa',
+              title: 'Praktikum Fisika Dasar',
+              start: '08:00',
+              end: '10:30',
+              room: 'Lab Fisika Dasar Lt. 2',
+              note: 'Bawa jas lab & modul 4'
+            },
+            {
+              id: 's4',
+              type: 'Kuliah',
+              day: 'Rabu',
+              title: 'Algoritma & Pemrograman',
+              start: '13:00',
+              end: '14:40',
+              room: 'Lab Komputer 3',
+              note: 'Budi Santoso, M.Kom.'
+            },
+            {
+              id: 's5',
+              type: 'Kuliah',
+              day: 'Kamis',
+              title: 'Kimia Dasar',
+              start: '09:30',
+              end: '11:10',
+              room: 'Gedung A - R.301',
+              note: 'Dr. Rina Kusuma'
+            },
+            {
+              id: 's6',
+              type: 'Kuliah',
+              day: 'Jumat',
+              title: 'Bahasa Inggris Teknik',
+              start: '08:00',
+              end: '09:40',
+              room: 'Gedung C - R.105',
+              note: 'Presentasi kelompok'
+            },
+            {
+              id: 's7',
+              type: 'Asisten',
+              day: 'Selasa',
+              title: 'Asisten Lab Fisika Dasar',
+              start: '13:30',
+              end: '15:30',
+              room: 'Lab Fisika Dasar Lt. 2',
+              note: 'Shift Kelompok B (24 praktikan)'
+            },
+            {
+              id: 's8',
+              type: 'Asisten',
+              day: 'Kamis',
+              title: 'Asisten Responsi Kalkulus',
+              start: '15:30',
+              end: '17:00',
+              room: 'Gedung B - R.201',
+              note: 'Bahas soal turunan & integral'
+            },
+            {
+              id: 's9',
+              type: 'Asisten',
+              day: 'Sabtu',
+              title: 'Rapat Koordinasi Asisten Lab',
+              start: '09:00',
+              end: '10:30',
+              room: 'Ruang Asisten Lt. 1',
+              note: 'Evaluasi modul 3 & persiapan modul 4'
+            }
+          ],
+          tasks: [
+            {
+              id: 't1',
+              title: 'Laporan Praktikum Modul 3: Bandul Matematis',
+              course: 'Fisika Dasar',
+              category: 'Laporan',
+              deadline: isoOffset(0, '23:59'),
+              status: 'Revisi',
+              reminder: true
+            },
+            {
+              id: 't2',
+              title: 'Latihan Soal Integral Parsial (Hal. 142)',
+              course: 'Kalkulus I',
+              category: 'Tugas',
+              deadline: isoOffset(1, '18:00'),
+              status: 'Belum Dikerjakan',
+              reminder: true
+            },
+            {
+              id: 't3',
+              title: 'Tugas Flowcharts & Pseudocode Sorting',
+              course: 'Algoritma & Pemrograman',
+              category: 'Tugas',
+              deadline: isoOffset(3, '21:00'),
+              status: 'Belum Dikerjakan',
+              reminder: false
+            },
+            {
+              id: 't4',
+              title: 'Laporan Awal Modul 4: Hukum Hooke',
+              course: 'Fisika Dasar',
+              category: 'Laporan',
+              deadline: isoOffset(2, '07:30'),
+              status: 'Selesai',
+              reminder: false
+            },
+            {
+              id: 't5',
+              title: 'Resume Ikatan Kimia & Stoikiometri',
+              course: 'Kimia Dasar',
+              category: 'Tugas',
+              deadline: isoOffset(5, '23:59'),
+              status: 'Belum Dikerjakan',
+              reminder: true
+            }
+          ],
+          targets: [
+            {
+              id: 'g1',
+              exam: 'UTS',
+              title: 'Bab 1-3 Fisika Dasar: Hukum Newton & Energi',
+              course: 'Fisika Dasar',
+              done: true
+            },
+            {
+              id: 'g2',
+              exam: 'UTS',
+              title: 'Latihan Soal Kalkulus: Limit & Turunan',
+              course: 'Kalkulus I',
+              done: false
+            },
+            {
+              id: 'g3',
+              exam: 'UTS',
+              title: 'Review Array, Fungsi & Rekursi',
+              course: 'Algoritma & Pemrograman',
+              done: false
+            },
+            {
+              id: 'g4',
+              exam: 'UTS',
+              title: 'Rangkuman Stoikiometri & Termokimia',
+              course: 'Kimia Dasar',
+              done: true
+            },
+            {
+              id: 'g5',
+              exam: 'UAS',
+              title: 'Latihan Integral Lipat & Aplikasi',
+              course: 'Kalkulus I',
+              done: false
+            },
+            {
+              id: 'g6',
+              exam: 'UAS',
+              title: 'Bab 6-8 Fisika: Momentum & Benda Tegar',
+              course: 'Fisika Dasar',
+              done: false
+            }
+          ],
+          examDates: {
+            UTS: dateOnlyOffset(14),
+            UAS: dateOnlyOffset(62)
+          },
+          prefs: {
+            h1: true,
+            revisi: true
+          }
+        };
+      }
+
+      // Load or seed state
+      let state;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : defaultState();
+      } catch (e) {
+        state = defaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      // UI filter state
+      const ui = {
+        activeTab: 'jadwal',
+        schedType: 'Kuliah',
+        schedDay: getTodayDayName(),
+        taskCat: 'Semua',
+        taskStatus: 'Semua',
+        examType: 'UTS'
+      };
+
+      // =====================================================================
+      // UTILITIES
+      // =====================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      let notifTimer = null;
+      function showMockNotif(title, text) {
+        const el = document.getElementById('mockNotif');
+        document.getElementById('mockNotifTitle').textContent = title;
+        document.getElementById('mockNotifText').textContent = text;
+        el.classList.add('show');
+        clearTimeout(notifTimer);
+        notifTimer = setTimeout(() => el.classList.remove('show'), 3600);
+      }
+
+      function formatDateHeader() {
+        const now = new Date();
+        return now.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function formatShortDate(isoStr) {
+        if (!isoStr) return '-';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        const datePart = d.toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short'
+        });
+        const timePart = d.toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        return `${datePart}, ${timePart}`;
+      }
+
+      function getDeadlineInfo(isoStr, status) {
+        if (status === 'Selesai') {
+          return { label: 'Selesai', cls: 'tag-normal', urgent: false, diffHours: 9999 };
+        }
+        const now = new Date();
+        const dl = new Date(isoStr);
+        const diffMs = dl.getTime() - now.getTime();
+        const diffHours = diffMs / (1000 * 60 * 60);
+        const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffMs < 0) {
+          return { label: 'Terlewat!', cls: 'tag-urgent', urgent: true, diffHours };
+        }
+        if (diffHours <= 24) {
+          const hrs = Math.max(1, Math.floor(diffHours));
+          return { label: `${hrs} jam lagi`, cls: 'tag-urgent', urgent: true, diffHours };
+        }
+        if (diffDays <= 3) {
+          return { label: `${diffDays} hari lagi`, cls: 'tag-upcoming', urgent: false, diffHours };
+        }
+        return { label: `${diffDays} hari lagi`, cls: 'tag-normal', urgent: false, diffHours };
+      }
+
+      function getUrgentReminderItems() {
+        return state.tasks.filter(t => {
+          if (t.status === 'Selesai') return false;
+          const info = getDeadlineInfo(t.deadline, t.status);
+          const h1Trigger = state.prefs.h1 && info.diffHours <= 24;
+          const revTrigger = state.prefs.revisi && t.status === 'Revisi';
+          return t.reminder || h1Trigger || revTrigger;
+        }).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function genId(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      // =====================================================================
+      // RENDER FUNCTIONS
+      // =====================================================================
+      function updateHeaderBadge() {
+        const items = getUrgentReminderItems();
+        const badge = document.getElementById('headerBellBadge');
+        badge.textContent = items.length;
+        badge.classList.toggle('hidden', items.length === 0);
+      }
+
+      function renderSchedule() {
+        const dayStrip = document.getElementById('dayStrip');
+        dayStrip.innerHTML = DAYS.map(day => {
+          const count = state.schedules.filter(s => s.type === ui.schedType && s.day === day).length;
+          return `
+            <button class="day-pill ${ui.schedDay === day ? 'active' : ''} ${count > 0 ? 'has-item' : ''}" data-day="${day}">
+              <span>${day.slice(0, 3)}</span>
+              <span class="day-dot"></span>
+            </button>
+          `;
+        }).join('');
+
+        dayStrip.querySelectorAll('.day-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.schedDay = btn.dataset.day;
+            renderSchedule();
+          });
+        });
+
+        const list = state.schedules
+          .filter(s => s.type === ui.schedType && s.day === ui.schedDay)
+          .sort((a, b) => a.start.localeCompare(b.start));
+
+        document.getElementById('scheduleSectionTitle').textContent = `${ui.schedType} — ${ui.schedDay}`;
+        document.getElementById('scheduleCountMeta').textContent = `${list.length} kegiatan`;
+
+        const container = document.getElementById('scheduleList');
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div class="empty-title">Tidak ada jadwal ${ui.schedType.toLowerCase()}</div>
+              <div class="empty-desc">Tekan tombol + di kanan bawah untuk menambahkan jadwal di hari ${ui.schedDay}.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(s => `
+          <article class="card schedule-card ${s.type === 'Asisten' ? 'type-asisten' : ''}">
+            <div class="time-col">
+              <div class="time-start">${escapeHtml(s.start)}</div>
+              <div class="time-end">${escapeHtml(s.end)}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-top-row">
+                <h3 class="card-title">${escapeHtml(s.title)}</h3>
+                <button class="mini-icon-btn danger" data-del-sched="${s.id}" aria-label="Hapus jadwal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="meta-row" style="margin-bottom: 5px;">
+                <span class="tag ${s.type === 'Asisten' ? 'tag-asisten' : 'tag-kuliah'}">${escapeHtml(s.type)}</span>
+                <span class="meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${escapeHtml(s.room || '-')}
+                </span>
+              </div>
+              ${s.note ? `<div class="card-sub" style="margin-bottom:0;">${escapeHtml(s.note)}</div>` : ''}
+            </div>
+          </article>
+        `).join('');
+
+        container.querySelectorAll('[data-del-sched]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.schedules = state.schedules.filter(item => item.id !== btn.dataset.delSched);
+            saveState();
+            renderSchedule();
+            showToast('Jadwal berhasil dihapus');
+          });
+        });
+      }
+
+      function statusClass(status) {
+        if (status === 'Revisi') return 'status-revisi';
+        if (status === 'Selesai') return 'status-selesai';
+        return 'status-belum';
+      }
+
+      function renderTasks() {
+        let list = state.tasks.slice();
+        if (ui.taskCat !== 'Semua') {
+          list = list.filter(t => t.category === ui.taskCat);
+        }
+        if (ui.taskStatus !== 'Semua') {
+          list = list.filter(t => t.status === ui.taskStatus);
+        }
+
+        // Sort: incomplete first, then by deadline
+        list.sort((a, b) => {
+          const aDone = a.status === 'Selesai' ? 1 : 0;
+          const bDone = b.status === 'Selesai' ? 1 : 0;
+          if (aDone !== bDone) return aDone - bDone;
+          return new Date(a.deadline) - new Date(b.deadline);
+        });
+
+        document.getElementById('taskCountMeta').textContent = `${list.length} item`;
+        const container = document.getElementById('taskList');
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </div>
+              <div class="empty-title">Tidak ada tugas atau laporan</div>
+              <div class="empty-desc">Coba ubah filter atau tekan tombol + untuk menambahkan item baru.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(t => {
+          const dl = getDeadlineInfo(t.deadline, t.status);
+          return `
+            <article class="card task-card ${t.status === 'Selesai' ? 'is-done' : ''}">
+              <div class="task-badges">
+                <span class="tag ${t.category === 'Laporan' ? 'tag-laporan' : 'tag-tugas'}">${escapeHtml(t.category)}</span>
+                <span class="tag ${dl.cls}">${escapeHtml(dl.label)}</span>
+              </div>
+              <h3 class="card-title">${escapeHtml(t.title)}</h3>
+              <div class="card-sub">${escapeHtml(t.course)}</div>
+              <div class="meta-row">
+                <span class="meta-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  Deadline: ${formatShortDate(t.deadline)}
+                </span>
+              </div>
+              <div class="task-footer">
+                <select class="status-select ${statusClass(t.status)}" data-status-id="${t.id}" aria-label="Ubah status tugas">
+                  <option value="Belum Dikerjakan" ${t.status === 'Belum Dikerjakan' ? 'selected' : ''}>Belum Dikerjakan</option>
+                  <option value="Revisi" ${t.status === 'Revisi' ? 'selected' : ''}>Revisi</option>
+                  <option value="Selesai" ${t.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                </select>
+                <div class="action-icons">
+                  <button class="mini-icon-btn ${t.reminder ? 'bell-active' : ''}" data-bell-id="${t.id}" aria-label="Aktifkan/Matikan Pengingat" title="Pengingat">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${t.reminder ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                  </button>
+                  <button class="mini-icon-btn danger" data-del-task="${t.id}" aria-label="Hapus tugas" title="Hapus">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-status-id]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const task = state.tasks.find(item => item.id === sel.dataset.statusId);
+            if (task) {
+              task.status = sel.value;
+              saveState();
+              renderTasks();
+              renderReminders();
+              updateHeaderBadge();
+              showToast(`Status diubah ke "${task.status}"`);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-bell-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const task = state.tasks.find(item => item.id === btn.dataset.bellId);
+            if (task) {
+              task.reminder = !task.reminder;
+              saveState();
+              renderTasks();
+              renderReminders();
+              updateHeaderBadge();
+              showToast(task.reminder ? 'Pengingat diaktifkan' : 'Pengingat dimatikan');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-del-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter(item => item.id !== btn.dataset.delTask);
+            saveState();
+            renderTasks();
+            renderReminders();
+            updateHeaderBadge();
+            showToast('Tugas berhasil dihapus');
+          });
+        });
+      }
+
+      function renderTargets() {
+        const exam = ui.examType;
+        const examDateStr = state.examDates[exam] || dateOnlyOffset(14);
+        const targetDate = new Date(examDateStr + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+
+        document.getElementById('examHeroLabel').textContent = `Hitung Mundur ${exam}`;
+        document.getElementById('examCountdownText').textContent =
+          diffDays > 0 ? `${diffDays} Hari Lagi` : diffDays === 0 ? 'Hari Ini!' : `Lewat ${Math.abs(diffDays)} Hari`;
+        document.getElementById('examDateLabel').textContent = targetDate.toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        const list = state.targets.filter(g => g.exam === exam);
+        const doneCount = list.filter(g => g.done).length;
+        const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+        document.getElementById('progressText').textContent = `Progres ${exam} (${doneCount}/${list.length} selesai)`;
+        document.getElementById('progressPct').textContent = `${pct}%`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+
+        document.getElementById('targetSectionTitle').textContent = `Checklist Belajar ${exam}`;
+        document.getElementById('targetCountMeta').textContent = `${doneCount}/${list.length} selesai`;
+
+        const container = document.getElementById('targetList');
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </div>
+              <div class="empty-title">Belum ada target ${exam}</div>
+              <div class="empty-desc">Tekan tombol + untuk menambah materi belajar yang ingin dikuasai.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(g => `
+          <article class="card target-card ${g.done ? 'is-done' : ''}">
+            <div class="checkbox-wrap">
+              <input type="checkbox" data-toggle-target="${g.id}" ${g.done ? 'checked' : ''} aria-label="Tandai selesai" />
+              <span class="checkbox-ui">
+                ${g.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="card-top-row">
+                <h3 class="card-title">${escapeHtml(g.title)}</h3>
+                <button class="mini-icon-btn danger" data-del-target="${g.id}" aria-label="Hapus target">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                </button>
+              </div>
+              <span class="tag tag-kuliah">${escapeHtml(g.course)}</span>
+            </div>
+          </article>
+        `).join('');
+
+        container.querySelectorAll('[data-toggle-target]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const target = state.targets.find(item => item.id === cb.dataset.toggleTarget);
+            if (target) {
+              target.done = cb.checked;
+              saveState();
+              renderTargets();
+              showToast(target.done ? 'Mantap! Target selesai dicapai' : 'Target ditandai belum selesai');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-del-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.targets = state.targets.filter(item => item.id !== btn.dataset.delTarget);
+            saveState();
+            renderTargets();
+            showToast('Target belajar dihapus');
+          });
+        });
+      }
+
+      function renderReminders() {
+        document.getElementById('prefH1').checked = !!state.prefs.h1;
+        document.getElementById('prefRevisi').checked = !!state.prefs.revisi;
+
+        const items = getUrgentReminderItems();
+        document.getElementById('reminderCountMeta').textContent = `${items.length} aktif`;
+
+        const container = document.getElementById('reminderList');
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="empty-title">Semua aman terkendali!</div>
+              <div class="empty-desc">Tidak ada pengingat mendesak atau tugas berstatus revisi saat ini.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = items.map(t => {
+          const dl = getDeadlineInfo(t.deadline, t.status);
+          return `
+            <article class="card">
+              <div class="task-badges">
+                <span class="tag ${t.category === 'Laporan' ? 'tag-laporan' : 'tag-tugas'}">${escapeHtml(t.category)}</span>
+                <span class="tag ${dl.cls}">${escapeHtml(dl.label)}</span>
+                ${t.status === 'Revisi' ? '<span class="tag status-revisi">Perlu Revisi</span>' : ''}
+              </div>
+              <h3 class="card-title">${escapeHtml(t.title)}</h3>
+              <div class="card-sub" style="margin-bottom:4px;">${escapeHtml(t.course)} • ${formatShortDate(t.deadline)}</div>
+              <div class="meta-row" style="justify-content: space-between; margin-top:8px;">
+                <span style="font-size:0.74rem; color: var(--primary); font-weight:600;">
+                  ${t.reminder ? 'Pengingat manual aktif' : 'Pengingat otomatis'}
+                </span>
+                <button class="chip" data-mark-done="${t.id}">Tandai Selesai</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-mark-done]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const task = state.tasks.find(item => item.id === btn.dataset.markDone);
+            if (task) {
+              task.status = 'Selesai';
+              saveState();
+              renderReminders();
+              renderTasks();
+              updateHeaderBadge();
+              showToast('Tugas ditandai Selesai');
+            }
+          });
+        });
+      }
+
+      // =====================================================================
+      // NAVIGATION & EVENTS
+      // =====================================================================
+      function switchTab(tabName) {
+        ui.activeTab = tabName;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        // Hide FAB on Reminder tab
+        document.getElementById('fabBtn').classList.toggle('hidden', tabName === 'reminder');
+        document.getElementById('mainContent').scrollTop = 0;
+
+        if (tabName === 'jadwal') renderSchedule();
+        if (tabName === 'tugas') renderTasks();
+        if (tabName === 'target') renderTargets();
+        if (tabName === 'reminder') renderReminders();
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('headerBellBtn').addEventListener('click', () => switchTab('reminder'));
+
+      // Segmented Controls: Schedule
+      document.querySelectorAll('[data-sched-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-sched-type]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ui.schedType = btn.dataset.schedType;
+          renderSchedule();
+        });
+      });
+
+      // Segmented Controls: Task Category
+      document.querySelectorAll('[data-task-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-task-cat]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ui.taskCat = btn.dataset.taskCat;
+          renderTasks();
+        });
+      });
+
+      // Filter Chips: Task Status
+      document.querySelectorAll('[data-task-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-task-status]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ui.taskStatus = btn.dataset.taskStatus;
+          renderTasks();
+        });
+      });
+
+      // Segmented Controls: Exam Target
+      document.querySelectorAll('[data-exam-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-exam-type]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ui.examType = btn.dataset.examType;
+          renderTargets();
+        });
+      });
+
+      // Reminder Preferences
+      document.getElementById('prefH1').addEventListener('change', (e) => {
+        state.prefs.h1 = e.target.checked;
+        saveState();
+        renderReminders();
+        updateHeaderBadge();
+        showToast(state.prefs.h1 ? 'Pengingat H-1 diaktifkan' : 'Pengingat H-1 dimatikan');
+      });
+
+      document.getElementById('prefRevisi').addEventListener('change', (e) => {
+        state.prefs.revisi = e.target.checked;
+        saveState();
+        renderReminders();
+        updateHeaderBadge();
+        showToast(state.prefs.revisi ? 'Prioritas revisi diaktifkan' : 'Prioritas revisi dimatikan');
+      });
+
+      document.getElementById('testReminderBtn').addEventListener('click', () => {
+        const urgent = getUrgentReminderItems()[0];
+        if (urgent) {
+          showMockNotif(
+            `Pengingat: ${urgent.category} (${urgent.course})`,
+            `"${urgent.title}" — ${formatShortDate(urgent.deadline)}`
+          );
+        } else {
+          showMockNotif(
+            'Campus Organizer',
+            'Ini adalah pratinjau notifikasi pengingat jadwal & tugas kuliahmu!'
+          );
+        }
+      });
+
+      // =====================================================================
+      // MODALS (ADD / EDIT)
+      // =====================================================================
+      const backdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalForm = document.getElementById('modalForm');
+
+      function closeModal() {
+        backdrop.classList.remove('open');
+      }
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+
+      function openScheduleModal() {
+        modalTitle.textContent = 'Tambah Jadwal Baru';
+        modalForm.innerHTML = `
+          <div class="form-group">
+            <label class="field-label">Tipe Jadwal</label>
+            <select name="type" class="form-control">
+              <option value="Kuliah" ${ui.schedType === 'Kuliah' ? 'selected' : ''}>Kuliah</option>
+              <option value="Asisten" ${ui.schedType === 'Asisten' ? 'selected' : ''}>Asisten</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Mata Kuliah / Kegiatan</label>
+            <input name="title" class="form-control" placeholder="Contoh: Mekanika Teknik" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Hari</label>
+            <select name="day" class="form-control">
+              ${DAYS.map(d => `<option value="${d}" ${ui.schedDay === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label">Jam Mulai</label>
+              <input name="start" type="time" class="form-control" value="08:00" required />
+            </div>
+            <div class="form-group">
+              <label class="field-label">Jam Selesai</label>
+              <input name="end" type="time" class="form-control" value="09:40" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Ruang / Lab</label>
+            <input name="room" class="form-control" placeholder="Contoh: Gedung A - R.204" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Dosen / Catatan</label>
+            <input name="note" class="form-control" placeholder="Nama dosen atau catatan singkat" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="modalCancel">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Jadwal</button>
+          </div>
+        `;
+        document.getElementById('modalCancel').onclick = closeModal;
+        modalForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(modalForm);
+          const item = {
+            id: genId('s'),
+            type: fd.get('type'),
+            day: fd.get('day'),
+            title: fd.get('title').trim(),
+            start: fd.get('start'),
+            end: fd.get('end'),
+            room: fd.get('room').trim(),
+            note: fd.get('note').trim()
+          };
+          state.schedules.push(item);
+          saveState();
+          ui.schedType = item.type;
+          ui.schedDay = item.day;
+          document.querySelectorAll('[data-sched-type]').forEach(b => {
+            b.classList.toggle('active', b.dataset.schedType === ui.schedType);
+          });
+          renderSchedule();
+          closeModal();
+          showToast('Jadwal berhasil ditambahkan');
+        };
+        backdrop.classList.add('open');
+      }
+
+      function openTaskModal() {
+        modalTitle.textContent = 'Tambah Tugas / Laporan';
+        modalForm.innerHTML = `
+          <div class="form-group">
+            <label class="field-label">Judul Tugas / Laporan</label>
+            <input name="title" class="form-control" placeholder="Contoh: Laporan Modul 5" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Mata Kuliah</label>
+            <input name="course" class="form-control" placeholder="Contoh: Fisika Dasar" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label">Kategori</label>
+              <select name="category" class="form-control">
+                <option value="Tugas">Tugas</option>
+                <option value="Laporan">Laporan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">Status Awal</label>
+              <select name="status" class="form-control">
+                <option value="Belum Dikerjakan">Belum Dikerjakan</option>
+                <option value="Revisi">Revisi</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Deadline</label>
+            <input name="deadline" type="datetime-local" class="form-control" value="${isoOffset(2, '23:59')}" required />
+          </div>
+          <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; padding: 6px 0;">
+            <span style="font-size:0.84rem; font-weight:600; color: var(--text-secondary);">Aktifkan Pengingat</span>
+            <label class="switch">
+              <input type="checkbox" name="reminder" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="modalCancel">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        `;
+        document.getElementById('modalCancel').onclick = closeModal;
+        modalForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(modalForm);
+          const item = {
+            id: genId('t'),
+            title: fd.get('title').trim(),
+            course: fd.get('course').trim(),
+            category: fd.get('category'),
+            status: fd.get('status'),
+            deadline: fd.get('deadline'),
+            reminder: fd.get('reminder') === 'on'
+          };
+          state.tasks.push(item);
+          saveState();
+          renderTasks();
+          renderReminders();
+          updateHeaderBadge();
+          closeModal();
+          showToast(`${item.category} berhasil ditambahkan`);
+        };
+        backdrop.classList.add('open');
+      }
+
+      function openTargetModal() {
+        modalTitle.textContent = `Tambah Target ${ui.examType}`;
+        modalForm.innerHTML = `
+          <div class="form-group">
+            <label class="field-label">Jenis Ujian</label>
+            <select name="exam" class="form-control">
+              <option value="UTS" ${ui.examType === 'UTS' ? 'selected' : ''}>UTS</option>
+              <option value="UAS" ${ui.examType === 'UAS' ? 'selected' : ''}>UAS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Target Materi Belajar</label>
+            <input name="title" class="form-control" placeholder="Contoh: Latihan Soal Termodinamika" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Mata Kuliah</label>
+            <input name="course" class="form-control" placeholder="Contoh: Fisika Dasar" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="modalCancel">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Target</button>
+          </div>
+        `;
+        document.getElementById('modalCancel').onclick = closeModal;
+        modalForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(modalForm);
+          const item = {
+            id: genId('g'),
+            exam: fd.get('exam'),
+            title: fd.get('title').trim(),
+            course: fd.get('course').trim(),
+            done: false
+          };
+          state.targets.push(item);
+          saveState();
+          ui.examType = item.exam;
+          document.querySelectorAll('[data-exam-type]').forEach(b => {
+            b.classList.toggle('active', b.dataset.examType === ui.examType);
+          });
+          renderTargets();
+          closeModal();
+          showToast('Target belajar ditambahkan');
+        };
+        backdrop.classList.add('open');
+      }
+
+      document.getElementById('editExamDateBtn').addEventListener('click', () => {
+        modalTitle.textContent = `Atur Tanggal ${ui.examType}`;
+        modalForm.innerHTML = `
+          <div class="form-group">
+            <label class="field-label">Tanggal Mulai ${ui.examType}</label>
+            <input name="examDate" type="date" class="form-control" value="${state.examDates[ui.examType] || dateOnlyOffset(14)}" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="modalCancel">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Tanggal</button>
+          </div>
+        `;
+        document.getElementById('modalCancel').onclick = closeModal;
+        modalForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(modalForm);
+          state.examDates[ui.examType] = fd.get('examDate');
+          saveState();
+          renderTargets();
+          closeModal();
+          showToast(`Tanggal ${ui.examType} diperbarui`);
+        };
+        backdrop.classList.add('open');
+      });
+
+      document.getElementById('fabBtn').addEventListener('click', () => {
+        if (ui.activeTab === 'jadwal') openScheduleModal();
+        else if (ui.activeTab === 'tugas') openTaskModal();
+        else if (ui.activeTab === 'target') openTargetModal();
+      });
+
+      // =====================================================================
+      // INIT
+      // =====================================================================
+      document.getElementById('headerSubtitle').textContent = formatDateHeader();
+      renderSchedule();
+      renderTasks();
+      renderTargets();
+      renderReminders();
+      updateHeaderBadge();
+    })();
+  </script>
+</body>
+</html>

@@ -510,6 +510,60 @@
       color: var(--text-primary);
       line-height: 1.3;
     }
+    /* ATTENDANCE TRACKER */
+    .att-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.74rem;
+    }
+    .att-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .att-badge-danger {
+      background: var(--urgent-bg);
+      color: var(--urgent-text);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+    }
+    .att-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .att-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-variant);
+      color: var(--text-primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .att-btn:active {
+      transform: scale(0.94);
+    }
+    .att-btn.hadir {
+      background: var(--status-done-bg);
+      color: var(--status-done-text);
+      border-color: var(--status-done-border);
+    }
+    .att-btn.absen {
+      background: var(--status-todo-bg);
+      color: var(--status-todo-text);
+      border-color: var(--status-todo-border);
+    }
 
     .card-sub {
       font-size: 0.8rem;
@@ -1966,6 +2020,19 @@
                 </span>
               </div>
               ${s.note ? `<div class="card-sub" style="margin-bottom:0;">${escapeHtml(s.note)}</div>` : ''}
+              <div class="att-bar">
+                <div class="att-info">
+                  <span>Hadir: ${s.hadir || 0}</span>
+                  <span class="${(s.absen || 0) >= (s.maxAbsen || 3) ? 'att-badge-danger' : ''}">
+                    Absen: ${s.absen || 0}/${s.maxAbsen || 3}
+                  </span>
+                </div>
+                <div class="att-btns">
+                  <button class="att-btn hadir" data-att-hadir="${s.id}">+ Hadir</button>
+                  <button class="att-btn absen" data-att-absen="${s.id}">+ Absen</button>
+                  <button class="att-btn" data-att-reset="${s.id}" title="Reset absensi">↺</button>
+                </div>
+              </div>
             </div>
           </article>
         `).join('');
@@ -2689,6 +2756,53 @@
       // =====================================================================
       // INIT
       // =====================================================================
+      // =====================================================================
+      // ATTENDANCE TRACKER (KEHADIRAN & JATAH BOLOS)
+      // =====================================================================
+      const _origRenderSchedAtt = renderSchedule;
+      renderSchedule = function () {
+        _origRenderSchedAtt();
+        const container = document.getElementById('scheduleList');
+
+        container.querySelectorAll('[data-att-hadir]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = state.schedules.find(item => item.id === btn.dataset.attHadir);
+            if (!s) return;
+            s.hadir = (s.hadir || 0) + 1;
+            saveState();
+            renderSchedule();
+            showToast(`Kehadiran ${s.title} dicatat!`);
+          });
+        });
+
+        container.querySelectorAll('[data-att-absen]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = state.schedules.find(item => item.id === btn.dataset.attAbsen);
+            if (!s) return;
+            s.absen = (s.absen || 0) + 1;
+            const max = s.maxAbsen || 3;
+            saveState();
+            renderSchedule();
+            if (s.absen >= max) {
+              showToast(`Peringatan: ${s.title} sudah mencapai batas absen (${s.absen}/${max})!`);
+            } else {
+              showToast(`Absen ${s.title} dicatat (${s.absen}/${max})`);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-att-reset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = state.schedules.find(item => item.id === btn.dataset.attReset);
+            if (!s) return;
+            s.hadir = 0;
+            s.absen = 0;
+            saveState();
+            renderSchedule();
+            showToast(`Absensi ${s.title} di-reset`);
+          });
+        });
+      };
       document.getElementById('headerSubtitle').textContent = formatDateHeader();
       renderSchedule();
       renderTasks();
@@ -2696,6 +2810,7 @@
       renderReminders();
       updateHeaderBadge();
     })();
+    
   </script>
   
   <script>

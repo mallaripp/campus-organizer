@@ -59,6 +59,27 @@
       --header-height: 68px;
       --transition: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+    /* DARK MODE */
+    body.dark-mode {
+      --bg-outer: #020617;
+      --bg-app: #0f172a;
+      --surface: #1e293b;
+      --surface-variant: #334155;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary-soft: rgba(79, 70, 229, 0.22);
+      --secondary-soft: rgba(14, 165, 233, 0.22);
+    }
+    body.dark-mode .task-card.is-done {
+      background: #162032;
+    }
+    body.dark-mode .form-control {
+      background: #0f172a;
+      color: #f8fafc;
+    }
 
     * {
       box-sizing: border-box;
@@ -1414,6 +1435,30 @@
               </svg>
               Uji Coba Notifikasi Pengingat
             </button>
+            <div class="pref-row" style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px;">
+              <div>
+                <div class="pref-title">Mode Gelap (Dark Mode)</div>
+                <div class="pref-desc">Tampilan nyaman untuk mata di malam hari</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefDarkMode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div style="margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;">
+              <div class="pref-title" style="margin-bottom: 4px;">Backup &amp; Restore Data</div>
+              <div class="pref-desc" style="margin-bottom: 10px;">Simpan jadwal &amp; tugas ke file .json agar aman saat ganti HP.</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button id="exportDataBtn" class="btn-primary-soft" style="margin-top:0;">
+                  Export (.json)
+                </button>
+                <label class="btn-primary-soft" style="margin-top:0; cursor:pointer; text-align:center;">
+                  Import (.json)
+                  <input type="file" id="importDataInput" accept=".json" style="display:none;" />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="section-head" style="margin-top: 14px;">
@@ -2541,6 +2586,62 @@
         else if (ui.activeTab === 'target') openTargetModal();
       });
 
+      // =====================================================================
+      // DARK MODE & BACKUP/RESTORE
+      // =====================================================================
+      const darkModeToggle = document.getElementById('prefDarkMode');
+      function applyDarkMode(enabled) {
+        document.body.classList.toggle('dark-mode', enabled);
+        if (darkModeToggle) darkModeToggle.checked = enabled;
+        state.prefs.darkMode = enabled;
+        saveState();
+      }
+      applyDarkMode(!!state.prefs.darkMode);
+
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('change', (e) => {
+          applyDarkMode(e.target.checked);
+          showToast(e.target.checked ? 'Dark Mode aktif' : 'Light Mode aktif');
+        });
+      }
+
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `campus-organizer-backup-${dateOnlyOffset(0)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup data (.json) berhasil diunduh!');
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!imported.schedules || !imported.tasks) {
+              throw new Error('Format tidak sesuai');
+            }
+            state = imported;
+            saveState();
+            applyDarkMode(!!(state.prefs && state.prefs.darkMode));
+            renderSchedule();
+            renderTasks();
+            renderTargets();
+            renderReminders();
+            updateHeaderBadge();
+            showToast('Data berhasil di-restore!');
+          } catch (err) {
+            showToast('Gagal: file backup tidak valid!');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
       // =====================================================================
       // INIT
       // =====================================================================

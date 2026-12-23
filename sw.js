@@ -1,4 +1,4 @@
-const CACHE_NAME = 'campus-org-v4';
+const CACHE_NAME = 'campus-org-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', (e) => {

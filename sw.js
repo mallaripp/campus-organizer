@@ -1,4 +1,4 @@
-const CACHE_NAME = 'campus-org-v1';
+const CACHE_NAME = 'campus-org-v2';
 const urlsToCache = [
   './',
   './index.html',

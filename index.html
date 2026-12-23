@@ -1314,6 +1314,48 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    /* KALKULATOR IPS */
+    .ips-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ips-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--primary-soft);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .ips-score {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .ips-row {
+      display: grid;
+      grid-template-columns: 1fr 56px 76px 28px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+    .ips-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -1453,6 +1495,21 @@
           </div>
 
           <div id="targetList"></div>
+          <div class="ips-card">
+            <div class="section-head" style="margin-bottom: 10px;">
+              <h2 class="section-title">Simulasi / Kalkulator IPS</h2>
+              <span id="ipsSksMeta" class="section-meta">0 SKS</span>
+            </div>
+            <div class="ips-summary">
+              <div>
+                <div style="font-size:0.72rem; font-weight:600; color:var(--text-secondary);">Estimasi IPS Semester</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">Ubah nilai untuk simulasi target</div>
+              </div>
+              <div id="ipsScore" class="ips-score">0.00</div>
+            </div>
+            <div id="ipsList"></div>
+            <button id="addIpsBtn" class="btn-primary-soft" style="margin-top:8px;">+ Tambah Mata Kuliah</button>
+          </div>
         </section>
 
         <!-- ==================== TAB 4: REMINDER ==================== -->
@@ -2753,6 +2810,84 @@
         };
         reader.readAsText(file);
       });
+      // =====================================================================
+      // KALKULATOR IPS / TARGET NILAI
+      // =====================================================================
+      const GRADE_MAP = { A: 4.0, AB: 3.5, B: 3.0, BC: 2.5, C: 2.0, D: 1.0, E: 0.0 };
+      if (!state.ipsCourses) {
+        state.ipsCourses = [
+          { id: 'c1', name: 'Fisika Dasar I', sks: 3, grade: 'AB' },
+          { id: 'c2', name: 'Kalkulus I', sks: 3, grade: 'B' },
+          { id: 'c3', name: 'Algoritma & Pemrograman', sks: 3, grade: 'A' }
+        ];
+      }
+
+      function renderIps() {
+        const listEl = document.getElementById('ipsList');
+        if (!listEl) return;
+
+        let totalSks = 0;
+        let totalBobot = 0;
+        state.ipsCourses.forEach(c => {
+          const sks = Number(c.sks) || 0;
+          totalSks += sks;
+          totalBobot += sks * (GRADE_MAP[c.grade] ?? 0);
+        });
+
+        const ips = totalSks > 0 ? (totalBobot / totalSks).toFixed(2) : '0.00';
+        document.getElementById('ipsScore').textContent = ips;
+        document.getElementById('ipsSksMeta').textContent = `${totalSks} SKS`;
+
+        listEl.innerHTML = state.ipsCourses.map(c => `
+          <div class="ips-row">
+            <input class="ips-input" data-ips-name="${c.id}" value="${escapeHtml(c.name)}" placeholder="Nama matkul" />
+            <input class="ips-input" type="number" min="1" max="8" data-ips-sks="${c.id}" value="${c.sks}" title="SKS" />
+            <select class="ips-input" data-ips-grade="${c.id}">
+              ${Object.keys(GRADE_MAP).map(g => `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g} (${GRADE_MAP[g]})</option>`).join('')}
+            </select>
+            <button class="mini-icon-btn danger" data-ips-del="${c.id}" title="Hapus" style="width:26px;height:26px;">✕</button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-ips-name]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const c = state.ipsCourses.find(x => x.id === inp.dataset.ipsName);
+            if (c) { c.name = inp.value.trim(); saveState(); }
+          });
+        });
+
+        listEl.querySelectorAll('[data-ips-sks]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const c = state.ipsCourses.find(x => x.id === inp.dataset.ipsSks);
+            if (c) { c.sks = Number(inp.value) || 0; saveState(); renderIps(); }
+          });
+        });
+
+        listEl.querySelectorAll('[data-ips-grade]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const c = state.ipsCourses.find(x => x.id === sel.dataset.ipsGrade);
+            if (c) { c.grade = sel.value; saveState(); renderIps(); }
+          });
+        });
+
+        listEl.querySelectorAll('[data-ips-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ipsCourses = state.ipsCourses.filter(x => x.id !== btn.dataset.ipsDel);
+            saveState();
+            renderIps();
+          });
+        });
+      }
+
+      const addIpsBtn = document.getElementById('addIpsBtn');
+      if (addIpsBtn) {
+        addIpsBtn.addEventListener('click', () => {
+          state.ipsCourses.push({ id: genId('c'), name: 'Mata Kuliah Baru', sks: 2, grade: 'B' });
+          saveState();
+          renderIps();
+        });
+      }
+      renderIps();
       // =====================================================================
       // INIT
       // =====================================================================
